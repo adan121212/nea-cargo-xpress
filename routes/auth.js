@@ -199,10 +199,72 @@ router.get('/verificar/:token', async (req, res) => {
     const usuario = resultado.rows[0];
     // Ojo: numero_casillero es el CÓDIGO DE CLIENTE, no la dirección de envío.
     // La dirección va en el correo de bienvenida (utils/correoCasillero.js).
-    return res.send(
-      `¡Tu cuenta ha sido verificada! Tu código de cliente es ${usuario.numero_casillero}. ` +
-      `Tu dirección de envío en Miami te llegó por correo. Ya puedes iniciar sesión.`
-    );
+    res.type('html');
+    return res.send(`<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuenta verificada — NEA Cargo Xpress</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--navy:#0c1b33;--navy-light:#13284a;--orange:#ff6a1a;--orange-light:#ff8a4d;--text:#eef2f8;--muted:#9fb0c9;}
+  *{box-sizing:border-box;}
+  html,body{height:100%;margin:0;background:var(--navy);color:var(--text);font-family:'Inter',sans-serif;
+    padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);}
+  body{display:flex;align-items:center;justify-content:center;min-height:100%;padding:24px;
+    background:radial-gradient(circle at 15% 15%, rgba(255,106,26,0.18), transparent 45%),
+               radial-gradient(circle at 85% 85%, rgba(255,106,26,0.12), transparent 45%), var(--navy);}
+  .card{width:100%;max-width:420px;background:var(--navy-light);border:1px solid rgba(255,255,255,0.06);
+    border-radius:20px;padding:40px 32px 32px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.35);}
+  .check-wrap{width:84px;height:84px;margin:0 auto 22px;border-radius:50%;background:rgba(255,106,26,0.12);
+    display:flex;align-items:center;justify-content:center;animation:pop .5s cubic-bezier(.34,1.56,.64,1) both;}
+  @keyframes pop{0%{transform:scale(0);opacity:0;}100%{transform:scale(1);opacity:1;}}
+  .check-circle{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--orange-light));
+    display:flex;align-items:center;justify-content:center;}
+  .check-circle svg{width:30px;height:30px;}
+  h1{font-family:'Space Grotesk',sans-serif;font-size:24px;margin:0 0 10px;color:#fff;}
+  p.sub{color:var(--muted);font-size:15px;line-height:1.5;margin:0 0 28px;}
+  .casillero{display:inline-block;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);
+    border-radius:10px;padding:8px 16px;font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--orange-light);
+    margin-bottom:24px;}
+  .btn{display:inline-block;width:100%;background:linear-gradient(135deg,var(--orange),var(--orange-light));color:#fff;
+    text-decoration:none;font-weight:600;font-size:16px;padding:14px 20px;border-radius:12px;
+    box-shadow:0 10px 25px rgba(255,106,26,0.3);}
+  .redirect-note{margin-top:18px;font-size:13px;color:var(--muted);}
+  .redirect-note b{color:var(--orange-light);}
+  .logo{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:0.5px;color:var(--muted);
+    font-size:13px;margin-top:26px;}
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="check-wrap">
+      <div class="check-circle">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 13l4 4L19 7" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </div>
+    <h1>¡Tu cuenta está activa! 🎉</h1>
+    <p class="sub">Verificamos tu correo correctamente. Tu dirección de envío en Miami te llegó por correo.</p>
+    <div class="casillero">Código de cliente: ${usuario.numero_casillero}</div>
+    <a href="/app.html" class="btn">Iniciar sesión ahora</a>
+    <p class="redirect-note">Te llevaremos al inicio de sesión automáticamente en <b id="contador">5</b> segundos…</p>
+    <div class="logo">NEA CARGO XPRESS</div>
+  </div>
+  <script>
+    let n = 5;
+    const el = document.getElementById('contador');
+    const t = setInterval(() => {
+      n--;
+      if (el) el.textContent = n;
+      if (n <= 0) { clearInterval(t); window.location.href = '/app.html'; }
+    }, 1000);
+  </script>
+</body>
+</html>`);
   } catch (error) {
     console.error('Error en /verificar:', error);
     return res.status(500).send('Error interno al verificar la cuenta.');
